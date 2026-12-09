@@ -85,7 +85,6 @@ internal static class Program
         Console.WriteLine($"Последняя точка: {FormatPoint(result.Final.Coordinates)}");
         Console.WriteLine($"Значение в последней точке: {Format(tabuSearch.Evaluate(result.Final))}");
         Console.WriteLine($"Выполнено итераций: {result.Iterations}");
-        Console.WriteLine("Глобальная оптимальность не гарантируется.");
     }
 
     private static string FormatPoint(double[] point) =>
