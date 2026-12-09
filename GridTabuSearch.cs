@@ -109,33 +109,28 @@ public sealed class GridTabuSearch : AbstractTabuSearch<GridPoint>
     }
 }
 
-public class GridPoint : IComparable<GridPoint>
+public sealed class GridPoint : IEquatable<GridPoint>
 {
     public readonly int[] Indices;
     public readonly double[] Coordinates;
 
-    public GridPoint(int[] Indices, double[] Coordinates)
+    public GridPoint(int[] indices, double[] coordinates)
     {
-        this.Indices = Indices;
-        this.Coordinates = Coordinates;
+        Indices = indices;
+        Coordinates = coordinates;
     }
 
-    public int CompareTo(GridPoint? other)
+    public bool Equals(GridPoint? other) =>
+        other is not null && Indices.AsSpan().SequenceEqual(other.Indices);
+
+    public override bool Equals(object? obj) => obj is GridPoint other && Equals(other);
+
+    public override int GetHashCode()
     {
-        if (other is null)
-            return 1;
-
-        if (Indices.Length != other.Indices.Length)
-            return Indices.Length.CompareTo(other.Indices.Length);
-
-        for (int i = 0; i < Indices.Length; i++)
-        {
-            int comparison = Indices[i].CompareTo(other.Indices[i]);
-            if (comparison != 0)
-                return comparison;
-        }
-
-        return 0;
+        var hash = new HashCode();
+        foreach (int index in Indices)
+            hash.Add(index);
+        return hash.ToHashCode();
     }
 }
 

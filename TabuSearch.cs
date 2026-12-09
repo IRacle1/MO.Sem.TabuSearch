@@ -5,8 +5,6 @@ public abstract class AbstractTabuSearch<TSolution> where TSolution : notnull
     private readonly int maxIterations;
     private readonly int tabuTenure;
 
-    protected virtual IComparer<TSolution> Comparer => Comparer<TSolution>.Default;
-
     protected AbstractTabuSearch(int maxIterations, int tabuTenure)
     {
         if (maxIterations <= 0 || tabuTenure < 0)
@@ -24,7 +22,7 @@ public abstract class AbstractTabuSearch<TSolution> where TSolution : notnull
     {
         TSolution current = start;
         TSolution best = start;
-        var tabuList = new SortedDictionary<TSolution, long>(Comparer);
+        var tabuList = new Dictionary<TSolution, long>();
         int completed = 0;
 
         for (int step = 0; step < maxIterations; step++)
