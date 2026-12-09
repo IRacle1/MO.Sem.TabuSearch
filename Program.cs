@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace TabuSearchApp;
+namespace TabuSearch;
 
 internal static class Program
 {
@@ -25,9 +25,9 @@ internal static class Program
             SearchSettings settings = ConsoleInput.ReadSettings(dimension);
 
             PrintSettings(settings, functionName);
-            SearchResult result = TabuSearch.Optimize(objective, settings,
-                PrintIteration);
-            PrintResult(result);
+            var search = new GridTabuSearch(objective, settings);
+            TabuResult<GridPoint> result = search.Optimize(info => PrintIteration(info, search));
+            PrintResult(result, search);
             return 0;
         }
         catch (Exception ex)
@@ -43,51 +43,51 @@ internal static class Program
         Console.WriteLine($"Функция: {functionName}");
         Console.WriteLine($"Нижние границы: {FormatPoint(settings.LowerBounds)}");
         Console.WriteLine($"Верхние границы: {FormatPoint(settings.UpperBounds)}");
-        Console.WriteLine($"Начальная точка: {FormatPoint(settings.StartPoint)}");
-        Console.WriteLine($"Шаг: {Format(settings.Step)}; итераций: {settings.MaxIterations}; " +
+        Console.WriteLine($"Заданная начальная точка: {FormatPoint(settings.StartPoint)}");
+        Console.WriteLine($"Разбиений сетки: {settings.GridDivisions}; итераций: {settings.MaxIterations}; " +
                           $"срок табу: {settings.TabuTenure}");
         Console.WriteLine();
     }
 
-    private static void PrintIteration(IterationInfo info)
+    private static void PrintIteration(TabuIteration<GridPoint> info, GridTabuSearch search)
     {
-        Console.WriteLine($"{info.Number,3}. {FormatPoint(info.PreviousPoint)} -> " +
-                          $"{FormatPoint(info.Selected.Point)}; " +
-                          $"f = {Format(info.Selected.Value)}; лучший f = {Format(info.BestValue)}" +
-                          (info.Selected.Value > info.PreviousValue ? " [ухудшение]" : "") +
+        double Value(GridPoint point) => search.Evaluate(point);
+        Console.WriteLine($"{info.Number,3}. {FormatPoint(info.Previous.Coordinates)} -> " +
+                          $"{FormatPoint(info.Selected.Solution.Coordinates)}; " +
+                          $"f = {Format(Value(info.Selected.Solution))}; лучший f = {Format(Value(info.Best))}" +
+                          (Value(info.Selected.Solution) > Value(info.Previous) ? " [ухудшение]" : "") +
                           (info.Selected.Aspiration ? " [аспирация]" : "") +
                           (info.UsedFallback ? " [ослабление табу]" : ""));
 
         // Соседи и запреты для разбора итерации.
-        Console.WriteLine($"     Предыдущее значение: {Format(info.PreviousValue)}");
-        foreach (Candidate candidate in info.Candidates)
+        Console.WriteLine($"     Предыдущее значение: {Format(Value(info.Previous))}");
+        foreach (TabuCandidate<GridPoint> candidate in info.Candidates)
         {
             string status = candidate.Aspiration ? "аспирация" :
                 candidate.IsTabu ? $"табу до итерации {candidate.TabuUntil}" : "разрешён";
-            string selected = object.ReferenceEquals(candidate, info.Selected) ? "  <-- выбран" : "";
-            Console.WriteLine($"     x{candidate.Variable + 1}: {FormatPoint(candidate.Point)}, " +
-                              $"f = {Format(candidate.Value)}, {status}{selected}");
+            string selected = ReferenceEquals(candidate, info.Selected) ? "  <-- выбран" : "";
+            Console.WriteLine($"     {FormatPoint(candidate.Solution.Coordinates)}, " +
+                              $"f = {Format(Value(candidate.Solution))}, {status}{selected}");
         }
         Console.WriteLine("     Запреты после перехода (включая указанные итерации):");
         if (info.TabuList.Count == 0)
             Console.WriteLine("       нет");
-        foreach (TabuEntry entry in info.TabuList)
-            Console.WriteLine($"       x{entry.Variable + 1} = {Format(entry.Value)} " +
+        foreach (TabuEntry<GridPoint> entry in info.TabuList)
+            Console.WriteLine($"       {FormatPoint(entry.Solution.Coordinates)} " +
                               $"до итерации {entry.UntilIteration}");
-        Console.WriteLine($"     Лучшая точка: {FormatPoint(info.BestPoint)}");
+        Console.WriteLine($"     Лучшая точка: {FormatPoint(info.Best.Coordinates)}");
         Console.WriteLine();
     }
 
-    private static void PrintResult(SearchResult result)
+    private static void PrintResult(TabuResult<GridPoint> result, GridTabuSearch tabuSearch)
     {
         Console.WriteLine();
         Console.WriteLine("РЕЗУЛЬТАТ");
-        Console.WriteLine($"Лучшая найденная точка: {FormatPoint(result.BestPoint)}");
-        Console.WriteLine($"Значение функции: {Format(result.BestValue)}");
-        Console.WriteLine($"Последняя точка: {FormatPoint(result.FinalPoint)}");
-        Console.WriteLine($"Значение в последней точке: {Format(result.FinalValue)}");
+        Console.WriteLine($"Лучшая найденная точка: {FormatPoint(result.Best.Coordinates)}");
+        Console.WriteLine($"Значение функции: {Format(tabuSearch.Evaluate(result.Best))}");
+        Console.WriteLine($"Последняя точка: {FormatPoint(result.Final.Coordinates)}");
+        Console.WriteLine($"Значение в последней точке: {Format(tabuSearch.Evaluate(result.Final))}");
         Console.WriteLine($"Выполнено итераций: {result.Iterations}");
-        Console.WriteLine($"Вычислений функции: {result.Evaluations}");
         Console.WriteLine("Глобальная оптимальность не гарантируется.");
     }
 

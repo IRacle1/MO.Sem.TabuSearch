@@ -1,7 +1,5 @@
-namespace TabuSearchApp;
+namespace TabuSearch;
 
-// Здесь будут находиться выбранные для семестровой работы функции.
-// Пока используется только временный демонстрационный пример.
 public static class ObjectiveFunctions
 {
     public static double Demo(double[] point)
