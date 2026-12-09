@@ -1,6 +1,5 @@
 namespace TabuSearch;
 
-// Конкретная задача: минимизация функции на прямоугольной числовой сетке.
 public sealed class GridTabuSearch : AbstractTabuSearch<GridPoint>
 {
     private readonly Func<double[], double> objective;

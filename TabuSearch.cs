@@ -1,6 +1,5 @@
 namespace TabuSearch;
 
-// Общий алгоритм: наследник задаёт решения, соседей и правило сравнения.
 public abstract class AbstractTabuSearch<TSolution> where TSolution : notnull
 {
     private readonly int maxIterations;

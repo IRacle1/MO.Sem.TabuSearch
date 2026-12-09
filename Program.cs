@@ -13,8 +13,6 @@ internal static class Program
 
         try
         {
-            // При выборе другой функции измените ссылку, название и число переменных.
-            // Demo — временный демонстрационный пример.
             Func<double[], double> objective = ObjectiveFunctions.Demo;
             string functionName = "f(x) = (x^2 - 4)^2 + x";
             const int dimension = 1;
@@ -59,7 +57,7 @@ internal static class Program
                           (info.Selected.Aspiration ? " [аспирация]" : "") +
                           (info.UsedFallback ? " [ослабление табу]" : ""));
 
-        // Соседи и запреты для разбора итерации.
+
         Console.WriteLine($"     Предыдущее значение: {Format(Value(info.Previous))}");
         foreach (TabuCandidate<GridPoint> candidate in info.Candidates)
         {
