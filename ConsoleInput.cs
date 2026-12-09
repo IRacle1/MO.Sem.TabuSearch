@@ -1,14 +1,12 @@
 using System.Globalization;
 
-namespace TabuSearchApp;
+namespace TabuSearch;
 
-// Чтение параметров поиска из консоли. Вычисления здесь не выполняются.
 internal static class ConsoleInput
 {
     public static SearchSettings ReadSettings(int dimension)
     {
-        if (dimension <= 0)
-            throw new ArgumentOutOfRangeException(nameof(dimension));
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(dimension);
 
         while (true)
         {
@@ -17,15 +15,9 @@ internal static class ConsoleInput
             var startPoint = new double[dimension];
 
             Console.WriteLine("Введите параметры поиска. Дробные числа — через точку или запятую.");
-            Console.WriteLine("Границы и начальные координаты должны лежать на общей сетке с шагом h.");
-            double step;
-            do
-            {
-                step = ReadDouble("Шаг h (> 0): ");
-                if (step <= 0)
-                    Console.WriteLine("Шаг должен быть больше нуля.");
-            }
-            while (step <= 0);
+            Console.WriteLine("Каждый диапазон делится на одинаковое число частей.");
+            Console.WriteLine("Начальная координата округляется до ближайшего узла сетки.");
+            int gridDivisions = ReadInt("Количество разбиений сетки (> 0): ", 1);
 
             for (int i = 0; i < dimension; i++)
             {
@@ -52,13 +44,10 @@ internal static class ConsoleInput
             int maxIterations = ReadInt("Количество итераций (> 0): ", 1);
             int tabuTenure = ReadInt("Срок запрета (>= 0): ", 0);
             var settings = new SearchSettings(lowerBounds, upperBounds,
-                startPoint, step, maxIterations, tabuTenure);
-
-            // Используем ту же проверку, что и при запуске алгоритма.
-            // Это исключает расхождение требований консоли и самого метода.
+                startPoint, gridDivisions, maxIterations, tabuTenure);
             try
             {
-                TabuSearch.ValidateSettings(settings, out _, out _);
+                GridTabuSearch.ValidateSettings(settings, out _);
                 return settings;
             }
             catch (ArgumentException ex)
@@ -74,8 +63,7 @@ internal static class ConsoleInput
         while (true)
         {
             string text = ReadLine(prompt).Trim().Replace(',', '.');
-            if (double.TryParse(text, NumberStyles.Float,
-                    CultureInfo.InvariantCulture, out double value) && double.IsFinite(value))
+            if (double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && double.IsFinite(value))
                 return value;
             Console.WriteLine("Введите конечное число, например -4 или 0,5.");
         }
@@ -85,8 +73,7 @@ internal static class ConsoleInput
     {
         while (true)
         {
-            if (int.TryParse(ReadLine(prompt), NumberStyles.Integer,
-                    CultureInfo.InvariantCulture, out int value) && value >= minimum)
+            if (int.TryParse(ReadLine(prompt), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) && value >= minimum)
                 return value;
             Console.WriteLine($"Введите целое число не меньше {minimum}.");
         }
@@ -95,7 +82,6 @@ internal static class ConsoleInput
     private static string ReadLine(string prompt)
     {
         Console.Write(prompt);
-        // Завершение входного потока (например, Ctrl+Z в Windows) не вызывает вечный цикл.
         return Console.ReadLine() ?? throw new InvalidOperationException("Ввод завершён.");
     }
 }
