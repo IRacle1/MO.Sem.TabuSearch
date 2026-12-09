@@ -13,15 +13,26 @@ internal static class Program
 
         try
         {
-            Func<double[], double> objective = ObjectiveFunctions.Demo;
-            
-
             Console.WriteLine("ТАБУ-ПОИСК. МИНИМИЗАЦИЯ ФУНКЦИИ");
-            Console.WriteLine($"Функция: {ObjectiveFunctions.FunctionName}");
-            Console.WriteLine($"Количество переменных: {ObjectiveFunctions.Dimension}\n");
-            SearchSettings settings = ConsoleInput.ReadSettings(ObjectiveFunctions.Dimension);
+            Console.WriteLine("Выберите функцию:");
+            FuncManager.PrintFuncMenu();
+            Function func = null;
+            int num = 0;
+            while (func is null) 
+            {
+                num = ConsoleInput.ReadInt(">> ");
+                if (!FuncManager.Functions.TryGetValue(num, out func))
+                {
+                    Console.WriteLine($"Функция {num} не найдена. Повторите ввод.");
+                }
+            }
 
-            PrintSettings(settings, ObjectiveFunctions.FunctionName);
+            Func<double[], double> objective = func.Func;
+            Console.WriteLine($"Функция: {func.FunctionName}");
+            Console.WriteLine($"Количество переменных: {func.Dimension}\n");
+            SearchSettings settings = ConsoleInput.ReadSettings(func.Dimension);
+
+            PrintSettings(settings, func.FunctionName);
             var search = new GridTabuSearch(objective, settings);
             TabuResult<GridPoint> result = search.Optimize(info => PrintIteration(info, search));
             PrintResult(result, search);

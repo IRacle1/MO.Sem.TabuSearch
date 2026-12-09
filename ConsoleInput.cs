@@ -79,6 +79,16 @@ internal static class ConsoleInput
         }
     }
 
+    public static int ReadInt(string prompt)
+    {
+        while (true)
+        {
+            if (int.TryParse(ReadLine(prompt), NumberStyles.Integer, CultureInfo.InvariantCulture, out int value))
+                return value;
+            Console.WriteLine($"Введите целое число.");
+        }
+    }
+
     private static string ReadLine(string prompt)
     {
         Console.Write(prompt);
