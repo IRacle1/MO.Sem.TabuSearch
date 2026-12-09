@@ -14,15 +14,14 @@ internal static class Program
         try
         {
             Func<double[], double> objective = ObjectiveFunctions.Demo;
-            string functionName = "f(x) = (x^2 - 4)^2 + x";
-            const int dimension = 1;
+            
 
             Console.WriteLine("ТАБУ-ПОИСК. МИНИМИЗАЦИЯ ФУНКЦИИ");
-            Console.WriteLine($"Функция: {functionName}");
-            Console.WriteLine($"Количество переменных: {dimension}\n");
-            SearchSettings settings = ConsoleInput.ReadSettings(dimension);
+            Console.WriteLine($"Функция: {ObjectiveFunctions.FunctionName}");
+            Console.WriteLine($"Количество переменных: {ObjectiveFunctions.Dimension}\n");
+            SearchSettings settings = ConsoleInput.ReadSettings(ObjectiveFunctions.Dimension);
 
-            PrintSettings(settings, functionName);
+            PrintSettings(settings, ObjectiveFunctions.FunctionName);
             var search = new GridTabuSearch(objective, settings);
             TabuResult<GridPoint> result = search.Optimize(info => PrintIteration(info, search));
             PrintResult(result, search);
